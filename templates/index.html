@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecurePass — Password Generator</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">
+      <i class="fas fa-shield-alt me-2 text-warning"></i>SecurePass
+    </a>
+    <span class="text-white-50 small d-none d-sm-inline">
+      Cryptographically Secure Password Generator
+    </span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero-section">
+  <div class="container text-center py-5">
+    <div class="hero-icon mb-3">
+      <i class="fas fa-lock"></i>
+    </div>
+    <h1 class="display-5 fw-bold text-white mb-2">Password Generator</h1>
+    <p class="lead text-white-75 mb-0">
+      Generate strong, secure passwords using Python's cryptographic module.
+    </p>
+  </div>
+</div>
+
+<div class="container py-5 pb-6">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+
+      <!-- Generator Card -->
+      <div class="card border-0 shadow-lg generator-card">
+        <div class="card-body p-4">
+
+          <!-- Password Output Box -->
+          <div class="password-box mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <label class="form-label fw-semibold mb-0 text-muted small text-uppercase tracking">
+                Generated Password
+              </label>
+              <span id="strengthBadge" class="strength-badge">—</span>
+            </div>
+            <div class="input-group">
+              <input
+                type="text"
+                id="passwordOutput"
+                class="form-control password-font"
+                placeholder="Click Generate Password →"
+                readonly
+              />
+              <button class="btn btn-outline-secondary" id="copyBtn"
+                      onclick="copyPassword()" title="Copy to clipboard">
+                <i class="fas fa-copy"></i>
+              </button>
+              <button class="btn btn-outline-secondary" id="eyeBtn"
+                      onclick="toggleVisibility()" title="Show/Hide">
+                <i class="fas fa-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+            <!-- Strength meter -->
+            <div class="strength-meter mt-2">
+              <div class="strength-bar" id="strengthBar"></div>
+            </div>
+            <div id="copyMsg" class="copy-msg text-success small mt-1" style="display:none;">
+              <i class="fas fa-check me-1"></i>Copied to clipboard!
+            </div>
+          </div>
+
+          <hr class="my-3" />
+
+          <!-- Length Slider -->
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label fw-semibold mb-0">Password Length</label>
+              <span class="length-badge" id="lengthDisplay">16</span>
+            </div>
+            <input
+              type="range"
+              class="form-range custom-range"
+              id="lengthSlider"
+              min="8" max="64" value="16" step="1"
+              oninput="updateLength(this.value)"
+            />
+            <div class="d-flex justify-content-between text-muted small mt-1">
+              <span>8 (min)</span>
+              <span>64 (max)</span>
+            </div>
+          </div>
+
+          <!-- Character Options -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold mb-3">Character Types</label>
+            <div class="char-options">
+
+              <label class="char-option" id="opt-upper">
+                <input type="checkbox" id="useUpper" checked />
+                <div class="char-option-body">
+                  <span class="char-sample">ABC</span>
+                  <span class="char-label">Uppercase</span>
+                </div>
+              </label>
+
+              <label class="char-option" id="opt-lower">
+                <input type="checkbox" id="useLower" checked />
+                <div class="char-option-body">
+                  <span class="char-sample">abc</span>
+                  <span class="char-label">Lowercase</span>
+                </div>
+              </label>
+
+              <label class="char-option" id="opt-digits">
+                <input type="checkbox" id="useDigits" checked />
+                <div class="char-option-body">
+                  <span class="char-sample">123</span>
+                  <span class="char-label">Numbers</span>
+                </div>
+              </label>
+
+              <label class="char-option" id="opt-symbols">
+                <input type="checkbox" id="useSymbols" checked />
+                <div class="char-option-body">
+                  <span class="char-sample">!@#</span>
+                  <span class="char-label">Symbols</span>
+                </div>
+              </label>
+
+            </div>
+          </div>
+
+          <!-- Generate Button -->
+          <button class="btn btn-generate w-100 py-3" onclick="generatePassword()">
+            <i class="fas fa-sync-alt me-2" id="genIcon"></i>
+            Generate Password
+          </button>
+
+          <!-- History -->
+          <div id="historySection" class="mt-4" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label fw-semibold mb-0 small text-muted text-uppercase">Recent Passwords</label>
+              <button class="btn btn-sm btn-link text-muted p-0" onclick="clearHistory()">Clear</button>
+            </div>
+            <div id="historyList"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Tips Card -->
+      <div class="card border-0 shadow-sm mt-4 tips-card">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">
+            <i class="fas fa-lightbulb text-warning me-2"></i>Password Security Tips
+          </h6>
+          <ul class="tips-list mb-0">
+            <li><i class="fas fa-check-circle text-success me-2"></i>Use at least <strong>12 characters</strong> for strong security</li>
+            <li><i class="fas fa-check-circle text-success me-2"></i>Include all <strong>4 character types</strong> for maximum strength</li>
+            <li><i class="fas fa-check-circle text-success me-2"></i>Never reuse passwords across <strong>different accounts</strong></li>
+            <li><i class="fas fa-check-circle text-success me-2"></i>Store passwords in a <strong>password manager</strong></li>
+            <li><i class="fas fa-times-circle text-danger me-2"></i>Never share your password with <strong>anyone</strong></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Track password history (in-memory, no storage)
+  let history = [];
+
+  // ── Generate Password ─────────────────────────────────────────────────────
+  async function generatePassword() {
+    const length     = parseInt(document.getElementById('lengthSlider').value);
+    const useUpper   = document.getElementById('useUpper').checked;
+    const useLower   = document.getElementById('useLower').checked;
+    const useDigits  = document.getElementById('useDigits').checked;
+    const useSymbols = document.getElementById('useSymbols').checked;
+
+    if (!useUpper && !useLower && !useDigits && !useSymbols) {
+      alert('Please select at least one character type!');
+      return;
+    }
+
+    // Spin animation
+    const icon = document.getElementById('genIcon');
+    icon.classList.add('fa-spin');
+
+    try {
+      const response = await fetch('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ length, use_upper: useUpper, use_lower: useLower,
+                               use_digits: useDigits, use_symbols: useSymbols })
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      // Display password
+      const output = document.getElementById('passwordOutput');
+      output.type  = 'text';
+      document.getElementById('eyeIcon').className = 'fas fa-eye-slash';
+      output.value = data.password;
+
+      // Update strength
+      updateStrength(data.strength);
+
+      // Add to history
+      addToHistory(data.password, data.strength);
+
+      // Reset copy message
+      document.getElementById('copyMsg').style.display = 'none';
+
+    } catch (err) {
+      alert('Failed to generate password. Please try again.');
+    } finally {
+      icon.classList.remove('fa-spin');
+    }
+  }
+
+  // ── Strength Display ──────────────────────────────────────────────────────
+  function updateStrength(strength) {
+    const badge = document.getElementById('strengthBadge');
+    const bar   = document.getElementById('strengthBar');
+    const map   = {
+      'Weak':        { cls: 'strength-weak',    width: '25%',  color: '#ef4444' },
+      'Moderate':    { cls: 'strength-moderate', width: '50%',  color: '#f59e0b' },
+      'Strong':      { cls: 'strength-strong',   width: '75%',  color: '#10b981' },
+      'Very Strong': { cls: 'strength-vstrong',  width: '100%', color: '#059669' },
+    };
+    const info = map[strength] || map['Weak'];
+    badge.textContent  = strength;
+    badge.className    = 'strength-badge ' + info.cls;
+    bar.style.width    = info.width;
+    bar.style.background = info.color;
+  }
+
+  // ── Length Slider ─────────────────────────────────────────────────────────
+  function updateLength(val) {
+    document.getElementById('lengthDisplay').textContent = val;
+  }
+
+  // ── Copy to Clipboard ─────────────────────────────────────────────────────
+  function copyPassword() {
+    const output = document.getElementById('passwordOutput');
+    if (!output.value || output.value.includes('Click Generate')) return;
+
+    navigator.clipboard.writeText(output.value).then(() => {
+      const msg = document.getElementById('copyMsg');
+      msg.style.display = 'block';
+      setTimeout(() => { msg.style.display = 'none'; }, 2000);
+      document.getElementById('copyBtn').innerHTML = '<i class="fas fa-check text-success"></i>';
+      setTimeout(() => {
+        document.getElementById('copyBtn').innerHTML = '<i class="fas fa-copy"></i>';
+      }, 2000);
+    });
+  }
+
+  // ── Toggle Visibility ─────────────────────────────────────────────────────
+  function toggleVisibility() {
+    const output = document.getElementById('passwordOutput');
+    const icon   = document.getElementById('eyeIcon');
+    if (output.type === 'text') {
+      output.type = 'password';
+      icon.className = 'fas fa-eye';
+    } else {
+      output.type = 'text';
+      icon.className = 'fas fa-eye-slash';
+    }
+  }
+
+  // ── History ───────────────────────────────────────────────────────────────
+  function addToHistory(password, strength) {
+    history.unshift({ password, strength });
+    if (history.length > 5) history.pop();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (history.length === 0) {
+      document.getElementById('historySection').style.display = 'none';
+      return;
+    }
+    document.getElementById('historySection').style.display = 'block';
+    const list = document.getElementById('historyList');
+    list.innerHTML = history.map((item, i) => `
+      <div class="history-item">
+        <span class="history-pass password-font">${item.password}</span>
+        <button class="btn btn-sm btn-link text-muted p-0 ms-auto"
+                onclick="copyHistoryItem('${item.password}')" title="Copy">
+          <i class="fas fa-copy"></i>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function copyHistoryItem(pw) {
+    navigator.clipboard.writeText(pw);
+  }
+
+  function clearHistory() {
+    history = [];
+    renderHistory();
+  }
+
+  // ── Keyboard Shortcut ─────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') generatePassword();
+  });
+
+  // ── Auto-generate on load ─────────────────────────────────────────────────
+  window.addEventListener('load', generatePassword);
+</script>
+</body>
+</html>

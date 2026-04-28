@@ -1,0 +1,236 @@
+/* ── Global ─────────────────────────────────────────── */
+body { font-family: 'Inter', sans-serif; background: #0f1117; min-height: 100vh; }
+
+/* ── Navbar ─────────────────────────────────────────── */
+.navbar {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ── Hero ─────────────────────────────────────────── */
+.hero-section {
+  background: linear-gradient(135deg, #0f1117 0%, #1a1f35 50%, #0f1117 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.text-white-75 { color: rgba(255,255,255,0.65); }
+
+.hero-icon {
+  width: 80px; height: 80px; margin: 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; color: white;
+  box-shadow: 0 0 40px rgba(99,102,241,0.4);
+}
+
+/* ── Generator Card ─────────────────────────────────── */
+.generator-card {
+  background: #1e2235;
+  border-radius: 20px !important;
+  color: #e0e0e0;
+}
+.generator-card label { color: #9ca3af; }
+.generator-card hr { border-color: rgba(255,255,255,0.08); }
+
+/* ── Password Output ─────────────────────────────────── */
+.password-font {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 0.95rem !important;
+  letter-spacing: 1px;
+}
+#passwordOutput {
+  background: #111827;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #f0f0f0;
+  border-right: none;
+  border-radius: 10px 0 0 10px !important;
+}
+#passwordOutput:focus { box-shadow: none; border-color: #6366f1; }
+
+#copyBtn, #eyeBtn {
+  background: #111827;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #9ca3af;
+  transition: all 0.2s;
+}
+#copyBtn:hover, #eyeBtn:hover {
+  background: #6366f1;
+  color: white;
+  border-color: #6366f1;
+}
+#eyeBtn { border-radius: 0 10px 10px 0 !important; }
+
+/* ── Strength Badge ──────────────────────────────────── */
+.strength-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.strength-weak    { background: #7f1d1d; color: #fca5a5; }
+.strength-moderate{ background: #78350f; color: #fcd34d; }
+.strength-strong  { background: #064e3b; color: #6ee7b7; }
+.strength-vstrong { background: #022c22; color: #34d399; }
+
+/* ── Strength Meter ──────────────────────────────────── */
+.strength-meter {
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.strength-bar {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.4s ease, background 0.4s ease;
+  width: 0;
+}
+
+/* ── Length Badge ─────────────────────────────────────── */
+.length-badge {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #6366f1;
+  min-width: 36px;
+  text-align: center;
+}
+
+/* ── Range Slider ─────────────────────────────────────── */
+.custom-range {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 10px;
+  background: #374151;
+  outline: none;
+  cursor: pointer;
+}
+.custom-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #6366f1;
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 0 8px rgba(99,102,241,0.5);
+}
+
+/* ── Character Options ───────────────────────────────── */
+.char-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.char-option {
+  display: flex;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+}
+
+.char-option input { display: none; }
+
+.char-option-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1rem 0.5rem;
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.08);
+  background: #111827;
+  transition: all 0.2s;
+  gap: 6px;
+}
+
+.char-option input:checked + .char-option-body {
+  border-color: #6366f1;
+  background: rgba(99,102,241,0.15);
+}
+
+.char-sample {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #c4b5fd;
+}
+.char-label {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ── Generate Button ─────────────────────────────────── */
+.btn-generate {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border: none;
+  color: white;
+  font-weight: 600;
+  border-radius: 12px;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+}
+.btn-generate:hover {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 25px rgba(99,102,241,0.45);
+  color: white;
+}
+.btn-generate:active { transform: translateY(0); }
+
+/* ── History ─────────────────────────────────────────── */
+.history-item {
+  display: flex;
+  align-items: center;
+  background: #111827;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  gap: 0.5rem;
+}
+.history-pass {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  color: #d1d5db;
+}
+
+/* ── Tips Card ─────────────────────────────────────────── */
+.tips-card {
+  background: #1e2235;
+  border-radius: 16px !important;
+}
+.tips-list {
+  list-style: none;
+  padding: 0; margin: 0;
+}
+.tips-list li {
+  padding: 4px 0;
+  color: #9ca3af;
+  font-size: 0.88rem;
+}
+
+/* ── Copy message ─────────────────────────────────────── */
+.copy-msg { font-size: 0.82rem; }
+
+/* ── Tracking ─────────────────────────────────────────── */
+.tracking { letter-spacing: 1px; }
+
+/* ── Copy btn ─────────────────────────────────────────── */
+.copy-msg { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; } }
+
+@media (max-width: 576px) {
+  .char-options { grid-template-columns: 1fr 1fr; }
+}
